@@ -42,5 +42,21 @@ namespace MoveisMedeiros.Controllers
 
             return CreatedAtAction(nameof(ListarObras), new { id = novaObra.Id }, novaObra);
         }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> ExcluirObra(int id)
+        {
+            var obra = await _context.Obras.FindAsync(id);
+            if (obra == null)
+                return NotFound();
+
+            var inspecoes = _context.Inspecoes.Where(i => i.ObraId == id);
+            _context.Inspecoes.RemoveRange(inspecoes);
+
+            _context.Obras.Remove(obra);
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
     }
 }
